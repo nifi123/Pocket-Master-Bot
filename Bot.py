@@ -1,11 +1,22 @@
-
 import os
+from flask import Flask, request
 import telebot
 from telebot import types
 
 TOKEN = os.getenv("BOT_TOKEN")
-
 bot = telebot.TeleBot(TOKEN)
+app = Flask(__name__)
+
+@app.route("/")
+def home():
+    return "Pocket Master Bot is running!"
+
+@app.route("/webhook", methods=["POST"])
+def webhook():
+    json_data = request.get_json()
+    update = telebot.types.Update.de_json(json_data)
+    bot.process_new_updates([update])
+    return "OK", 200
 
 @bot.message_handler(commands=["start"])
 def start(message):
@@ -28,5 +39,6 @@ def signals(message):
     else:
         bot.reply_to(message, "Choose BUY or SELL.")
 
-print("Pocket Master Bot is running...")
-bot.infinity_polling()
+if __name__ == "__main__":
+    port = int(os.environ.get("PORT", 10000))
+    app.run(host="0.0.0.0", port=port)
