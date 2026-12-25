@@ -38,7 +38,8 @@ def signals(message):
         bot.reply_to(message, "🔴 SELL signal selected")
     else:
         bot.reply_to(message, "Choose BUY or SELL.")
-
+bot.remove_webhook()
+bot.set_webhook(url="https://pocket-master-bot-1.onrender.com/webhook")
 if __name__ == "__main__":
     port = int(os.environ.get("PORT", 10000))
     app.run(host="0.0.0.0", port=port)
